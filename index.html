@@ -1,0 +1,209 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.quiz-wrap{padding:1.5rem 0}
+.progress-bar-bg{height:4px;background:var(--color-border-tertiary);border-radius:2px;margin-bottom:1.5rem}
+.progress-bar-fill{height:4px;background:var(--color-text-info);border-radius:2px;transition:width .4s ease}
+.q-meta{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.q-num{font-size:12px;color:var(--color-text-secondary)}
+.thinker-badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.quote-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.quote-text{font-size:15px;line-height:1.7;color:var(--color-text-primary);font-style:italic}
+.prompt{font-size:13px;color:var(--color-text-secondary);margin-bottom:.75rem}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:1rem}
+.opt-btn{display:flex;align-items:flex-start;gap:12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:12px 14px;cursor:pointer;text-align:left;transition:background .15s,border-color .15s;width:100%}
+.opt-btn:hover:not(:disabled){background:var(--color-background-secondary);border-color:var(--color-border-primary)}
+.opt-btn:disabled{cursor:default}
+.opt-label{flex-shrink:0;font-size:12px;font-weight:500;color:var(--color-text-secondary);width:18px;margin-top:2px}
+.opt-text{font-size:15px;color:var(--color-text-primary);line-height:1.6;font-family:var(--font-sans)}
+.opt-btn.correct{background:var(--color-background-success);border-color:var(--color-border-success)}
+.opt-btn.correct .opt-label,.opt-btn.correct .opt-text{color:var(--color-text-success)}
+.opt-btn.wrong{background:var(--color-background-danger);border-color:var(--color-border-danger)}
+.opt-btn.wrong .opt-label,.opt-btn.wrong .opt-text{color:var(--color-text-danger)}
+.opt-btn.dimmed{opacity:.4}
+.explain-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1rem 1.25rem;margin-bottom:1.25rem}
+.explain-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.explain-text{font-size:14px;line-height:1.7;color:var(--color-text-primary)}
+.nav-row{display:flex;justify-content:flex-end}
+.next-btn{padding:8px 20px;font-size:14px;font-weight:500;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.next-btn:hover{background:var(--color-background-secondary)}
+.result-wrap{padding:1.5rem 0;text-align:center}
+.score-circle{width:96px;height:96px;border-radius:50%;border:2px solid var(--color-border-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+.score-num{font-size:28px;font-weight:500;color:var(--color-text-primary)}
+.score-denom{font-size:13px;color:var(--color-text-secondary)}
+.result-title{font-size:17px;font-weight:500;margin-bottom:.5rem;color:var(--color-text-primary)}
+.result-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.breakdown{text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.bd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.bd-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bd-dot.ok{background:var(--color-text-success)}
+.bd-dot.no{background:var(--color-text-danger)}
+.bd-q{font-size:13px;color:var(--color-text-secondary);flex:1}
+.bd-ans{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.restart-btn{padding:9px 24px;font-size:14px;font-weight:500;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.restart-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<div class="quiz-wrap" id="quiz-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog" style="width:20%"></div></div>
+  <div class="q-meta">
+    <span class="q-num" id="q-num">Question 1 of 5</span>
+    <span class="thinker-badge" id="thinker-badge"></span>
+  </div>
+  <div class="quote-card">
+    <div class="quote-text" id="quote-text"></div>
+  </div>
+  <p class="prompt">Which Chinese passage does this English translation come from?</p>
+  <div class="options" id="options"></div>
+  <div class="explain-box" id="explain-box" style="display:none">
+    <div class="explain-label">Explanation</div>
+    <div class="explain-text" id="explain-text"></div>
+  </div>
+  <div class="nav-row"><button class="next-btn" id="next-btn" style="display:none" onclick="nextQ()">Next →</button></div>
+</div>
+
+<div id="result-wrap" style="display:none">
+  <div class="result-wrap">
+    <div class="score-circle"><span class="score-num" id="score-num">0</span><span class="score-denom">/ 5</span></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <button class="restart-btn" onclick="restart()">Try again</button>
+  </div>
+</div>
+
+<script>
+const Qs=[
+  {
+    thinker:"Confucius 孔子",
+    quote:'"To master oneself and return to ritual propriety — that is what it means to be truly humane."',
+    options:[
+      "克己复礼为仁",
+      "吾日三省吾身",
+      "知之为知之，不知为不知"
+    ],
+    correct:0,
+    explain:"Confucius argued that moral virtue is not a private feeling but a public performance. By disciplining selfish desires (克己) and acting through ritual (礼), a person embodies 仁 (rén) — benevolence. The emphasis on ritual is deliberate: goodness must be practiced repeatedly, not merely intended."
+  },
+  {
+    thinker:"Mencius 孟子",
+    quote:'"This vital energy is born from the steady accumulation of righteousness — it cannot be obtained by snatching at a single righteous act from outside. Whenever one\'s conduct leaves anything unsatisfying to one\'s heart, the energy starves."',
+    options:[
+      "存其心，养其性，所以事天也",
+      "其为气也，是集义所生者，非义袭而取之也。行有不慊于心，则馁矣。",
+      "仁，人心也；义，人路也"
+    ],
+    correct:1,
+    explain:"This passage explains how 浩然之气 (hào rán zhī qì) is cultivated. The key word is 集义 — accumulated righteousness. Moral energy cannot be produced in one dramatic act; it is the slow residue of living rightly over time. 馁 (něi) — starving or collapsing — vividly describes what happens when one's actions fall short of one's own conscience. For Mencius, the moral self is hungry and must be fed consistently."
+  },
+  {
+    thinker:"Laozi 老子",
+    quote:'"Abandon sageness, discard wisdom — the people will benefit a hundredfold. Abandon benevolence, discard righteousness — the people will return to filial love. Abandon cleverness, discard profit — thieves will disappear."',
+    options:[
+      "上善若水，水善利万物而不争",
+      "为学日益，为道日损",
+      "绝圣弃智，民利百倍；绝仁弃义，民复孝慈；绝巧弃利，盗贼无有"
+    ],
+    correct:2,
+    explain:"This is Laozi's most provocative claim: the very act of teaching formal virtues is a symptom of moral decline. If a society needs to be instructed about benevolence, it has already lost it. True goodness is 自然 (zìrán) — natural and spontaneous. Laozi's solution is not more education, but the removal of all artificial interference. He is not anti-moral; he is anti-artificiality."
+  },
+  {
+    thinker:"Xunzi 荀子",
+    quote:'"Human nature is evil. What appears good in a person is entirely the product of deliberate effort — the transformation of raw nature into something refined."',
+    options:[
+      "人之性恶，其善者伪也（化性起伪）",
+      "青，取之于蓝，而青于蓝",
+      "君子博学而日参省乎己"
+    ],
+    correct:0,
+    explain:"Xunzi's 化性起伪 (huà xìng qǐ wěi) — 'transform nature, cultivate the artificial' — directly opposes Mencius. Here, 伪 (wěi) does not mean dishonest; it means deliberate, conscious human effort. Goodness is an achievement, not a given. Education is therefore construction: teachers, rituals, and laws shape raw human drives into social excellence. Without this structure, Xunzi believed, chaos is inevitable."
+  },
+  {
+    thinker:"Zhu Xi 朱熹 & Wang Yangming 王阳明",
+    quote:'"The extension of knowledge lies in the investigation of things — yet knowledge is only truly complete when it moves you to act."',
+    options:[
+      "为天地立心，为生民立命",
+      "格物致知，知行合一",
+      "慎独，诚意，正心，修身"
+    ],
+    correct:1,
+    explain:"格物致知 (gé wù zhī zhī) comes from the Great Learning. Zhu Xi read it as external investigation — study the world, accumulate moral knowledge. Wang Yangming disagreed: 格物 means rectifying the affairs of one's own mind. His addition, 知行合一 (zhī xíng hé yī), is radical — knowing and doing are inseparable. If you truly know something is right, you act on it. If you don't act, you don't truly know. Morality becomes not information, but transformation."
+  }
+];
+
+let cur=0,score=0,answered=false,results=[];
+
+function render(){
+  const q=Qs[cur];
+  document.getElementById('prog').style.width=((cur+1)/5*100)+'%';
+  document.getElementById('q-num').textContent='Question '+(cur+1)+' of 5';
+  document.getElementById('thinker-badge').textContent=q.thinker;
+  document.getElementById('quote-text').textContent=q.quote;
+  document.getElementById('explain-box').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  answered=false;
+  const labels=['A','B','C'];
+  const opt=document.getElementById('options');
+  opt.innerHTML='';
+  q.options.forEach((txt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML='<span class="opt-label">'+labels[i]+'</span><span class="opt-text">'+txt+'</span>';
+    btn.onclick=()=>choose(i);
+    opt.appendChild(btn);
+  });
+}
+
+function choose(idx){
+  if(answered)return;
+  answered=true;
+  const q=Qs[cur];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct){b.classList.add('correct');}
+    else if(i===idx&&idx!==q.correct){b.classList.add('wrong');}
+    else{b.classList.add('dimmed');}
+  });
+  if(idx===q.correct)score++;
+  results.push({q:q.thinker,correct:idx===q.correct});
+  document.getElementById('explain-text').textContent=q.explain;
+  document.getElementById('explain-box').style.display='block';
+  document.getElementById('next-btn').style.display='block';
+  document.getElementById('next-btn').textContent=cur===4?'See results →':'Next →';
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=5){showResult();}else{render();}
+}
+
+function showResult(){
+  document.getElementById('quiz-wrap').style.display='none';
+  document.getElementById('result-wrap').style.display='block';
+  document.getElementById('score-num').textContent=score;
+  const titles=['Keep exploring!','A good start!','Well done!','Excellent!','Perfect score!'];
+  const subs=['Every thinker rewards a second look.','Some tricky distractors in there.','You have a strong grasp of the tradition.','Only one slipped through — impressive.','You clearly know your Confucius from your Laozi.'];
+  const t=score<=1?0:score===2?1:score===3?2:score===4?3:4;
+  document.getElementById('result-title').textContent=titles[t];
+  document.getElementById('result-sub').textContent=subs[t];
+  const bd=document.getElementById('breakdown');
+  bd.innerHTML='';
+  results.forEach((r,i)=>{
+    const row=document.createElement('div');
+    row.className='bd-row';
+    row.innerHTML='<div class="bd-dot '+(r.correct?'ok':'no')+'"></div><span class="bd-q">Q'+(i+1)+' — '+r.q+'</span><span class="bd-ans">'+(r.correct?'Correct':'Incorrect')+'</span>';
+    bd.appendChild(row);
+  });
+}
+
+function restart(){
+  cur=0;score=0;answered=false;results=[];
+  document.getElementById('quiz-wrap').style.display='block';
+  document.getElementById('result-wrap').style.display='none';
+  render();
+}
+
+render();
+</script>
